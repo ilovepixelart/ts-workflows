@@ -1,0 +1,34 @@
+{
+  "name": "@ilovepixelart/ts-workflows",
+  "version": "1.0.0",
+  "description": "Shared configs and reusable GitHub Actions workflows for ilovepixelart projects",
+  "author": "ilovepixelart",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ilovepixelart/ts-workflows.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ilovepixelart/ts-workflows/issues"
+  },
+  "homepage": "https://github.com/ilovepixelart/ts-workflows#readme",
+  "keywords": [
+    "tsconfig",
+    "biome",
+    "config",
+    "github-actions",
+    "workflows",
+    "shared"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "tsconfig.json",
+    "biome.json"
+  ],
+  "exports": {
+    "./tsconfig": "./tsconfig.json",
+    "./biome": "./biome.json"
+  }
+}
