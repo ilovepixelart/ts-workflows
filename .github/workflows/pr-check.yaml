@@ -1,0 +1,99 @@
+name: PR check
+
+on:
+  workflow_call:
+    inputs:
+      node-versions:
+        description: "JSON array of Node.js versions for testing"
+        type: string
+        default: '["20.x", "22.x"]'
+      sonar-node-version:
+        description: "Node.js version for sonar job"
+        type: string
+        default: "24.x"
+      sonar-project-key:
+        description: "SonarQube project key"
+        type: string
+        required: true
+      sonar-project-name:
+        description: "SonarQube project name"
+        type: string
+        required: true
+      install-peers:
+        description: "JSON array of peer dependency versions to test against"
+        type: string
+        default: '[""]'
+    secrets:
+      SONAR_TOKEN:
+        required: false
+
+jobs:
+  tests:
+    name: Coverage
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: ${{ fromJSON(inputs.node-versions) }}
+        peer-version: ${{ fromJSON(inputs.install-peers) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Installing dependencies
+        run: npm ci
+
+      - name: Installing ${{ matrix.peer-version }}
+        if: matrix.peer-version != ''
+        run: npm i ${{ matrix.peer-version }}
+
+      - name: Coverage
+        run: npm run test
+
+  sonar:
+    name: Biome, Coverage & Sonar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Use Node.js ${{ inputs.sonar-node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.sonar-node-version }}
+          cache: npm
+
+      - name: Installing dependencies
+        run: npm ci
+
+      - name: Biome
+        run: npm run biome
+
+      - name: Coverage
+        run: npm run test
+
+      - name: Scan
+        if: env.SONAR_TOKEN != ''
+        uses: SonarSource/sonarqube-scan-action@master
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.organization=ilovepixelart
+            -Dsonar.projectName=${{ inputs.sonar-project-name }}
+            -Dsonar.projectKey=${{ inputs.sonar-project-key }}
+            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+            -Dsonar.sources=src
+            -Dsonar.tests=tests
+            -Dsonar.test.exclusions=tests/**
+            -Dsonar.coverage.exclusions=tests/**
