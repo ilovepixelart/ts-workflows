@@ -4,8 +4,12 @@ Shared configs and reusable GitHub Actions workflows for ilovepixelart projects.
 
 ## Install
 
+The v1.0.0 configs are available from the GitHub release tag. Run these commands from a project with TypeScript, @types/node and Biome installed. Keep the tarball in the project so that other developers and CI can install the locked dependency. Reusable GitHub Actions workflows do not require this package.
+
 ```bash
-npm install -D @ilovepixelart/ts-workflows
+git clone --depth 1 --branch v1.0.0 https://github.com/ilovepixelart/ts-workflows.git ../ts-workflows-v1
+npm pack --ignore-scripts ../ts-workflows-v1
+npm install -D --ignore-scripts ./ilovepixelart-ts-workflows-1.0.0.tgz
 ```
 
 ## Shared Configs
@@ -65,10 +69,16 @@ jobs:
 
 ### Publish
 
+Configure npm trusted publishing for the calling release workflow. Run this workflow only for trusted releases.
+
 ```yaml
 on:
   release:
     types: [published]
+
+permissions:
+  contents: read
+  id-token: write
 
 jobs:
   publish:
@@ -81,6 +91,9 @@ jobs:
 on:
   release:
     types: [published]
+
+permissions:
+  contents: write
 
 jobs:
   changelog:
